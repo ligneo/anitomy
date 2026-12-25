@@ -15,6 +15,7 @@ Returns parsed elements as `std::vector<anitomy::Element>`, ordered according to
 ## `anitomy::Element` struct
 
 - `anitomy::ElementKind kind` - Can be `Title`, `Episode`, etc. Convertable to string using `std::format`.
+  - `EpisodeAlt` is the same episode in another numbering, such as `46` in `46 (S04E10)`. It is left out when both numbers are equal.
 
 - `std::string value` - UTF-8 encoded. Most values are as they appear in the input, while `Title` and `EpisodeTitle` are transformed (e.g. underscores are converted to space).
 

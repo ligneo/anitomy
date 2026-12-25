@@ -83,6 +83,7 @@
             "title": "Title",
             "season": "00",
             "episode": "02",
+            "episode_alt": "12.5",
             "episode_title": "A Short Break",
             "video_resolution": "1080p",
             "file_extension": "mkv"
@@ -155,6 +156,7 @@
             "release_version": "2",
             "season": "02",
             "episode": "03",
+            "episode_alt": "15",
             "video_resolution": "1080p",
             "file_extension": "mkv"
         }
@@ -212,6 +214,7 @@
             "title": "Honzuki no Gekokujou",
             "season": "04",
             "episode": "10",
+            "episode_alt": "46",
             "source": "WEB",
             "video_resolution": "1080p",
             "file_extension": "mkv"
@@ -3681,6 +3684,7 @@
                 "03",
                 "04"
             ],
+            "episode_alt": "2",
             "audio_term": "Opus",
             "file_extension": "mkv",
             "source": "BD",
@@ -3715,6 +3719,7 @@
             "title": "You and I Are Polar Opposites",
             "season": "01",
             "episode": "23",
+            "episode_alt": "11",
             "audio_term": "AAC",
             "file_checksum": "1F78977C",
             "file_extension": "mkv",
@@ -3724,6 +3729,49 @@
             ],
             "video_resolution": "1080p",
             "video_term": "x264"
+        }
+    },
+    {
+        "input": "[Group] Title - S04E10 (46).mkv",
+        "output": {
+            "release_group": "Group",
+            "title": "Title",
+            "season": "04",
+            "episode": "10",
+            "episode_alt": "46",
+            "file_extension": "mkv"
+        }
+    },
+    {
+        "input": "[Group] Title - 01v2 (176).mkv",
+        "output": {
+            "release_group": "Group",
+            "title": "Title",
+            "episode": "01",
+            "episode_alt": "176",
+            "file_extension": "mkv",
+            "release_version": "2"
+        }
+    },
+    {
+        "input": "[Group] Title - 10 (1).mkv",
+        "output": {
+            "release_group": "Group",
+            "title": "Title",
+            "episode": "10",
+            "file_extension": "mkv"
+        }
+    },
+    {
+        "input": "[Group] Title S2 - 29 (04) [1080p].mkv",
+        "output": {
+            "release_group": "Group",
+            "title": "Title",
+            "season": "2",
+            "episode": "29",
+            "episode_alt": "04",
+            "file_extension": "mkv",
+            "video_resolution": "1080p"
         }
     }
 ]

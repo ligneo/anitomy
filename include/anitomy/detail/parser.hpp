@@ -5,6 +5,7 @@
 #include <vector>
 
 #include <anitomy/detail/parser/episode.hpp>
+#include <anitomy/detail/parser/episode_alt.hpp>
 #include <anitomy/detail/parser/episode_title.hpp>
 #include <anitomy/detail/parser/file_checksum.hpp>
 #include <anitomy/detail/parser/file_extension.hpp>
@@ -73,6 +74,7 @@ public:
     if (options.parse_episode) {
       add_elements(parse_volume(tokens_));
       add_elements(parse_episode(tokens_));
+      parse_episode_alt(tokens_, elements_);
     }
 
     // Title

@@ -14,6 +14,7 @@ inline std::span<Token> find_episode_title(std::span<Token> tokens) noexcept {
   static constexpr auto is_invalid_token = [](const Token& token) {
     if (!is_identified_token(token)) return false;
     return token.element_kind != ElementKind::Episode &&
+           token.element_kind != ElementKind::EpisodeAlt &&
            token.element_kind != ElementKind::ReleaseVersion &&
            token.element_kind != ElementKind::Season;
   };

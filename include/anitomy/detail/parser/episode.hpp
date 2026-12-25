@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <format>
+#include <functional>
+#include <iterator>
 #include <optional>
 #include <ranges>
 #include <regex>
@@ -118,11 +120,13 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
       return true;
     };
 
+    // Numbers in another numbering, kept only if they differ from the episode
+    std::vector<Element> alternatives;
+
     // A number set apart by a dash before `S01E07` is the same episode, or its absolute number,
-    // as in `Title - 07 (S01E07)`, `Title - 46 (S04E10)` or `Title - 18.5 - S00E05`. Marking it keeps it out of the title,
-    // while the episode is taken from the season and episode.
-    static constexpr auto mark_separated_numbers_before = [](std::span<Token> tokens,
-                                                            size_t position) {
+    // as in `Title - 07 (S01E07)`, `Title - 46 (S04E10)` or `Title - 18.5 - S00E05`. Marking it
+    // keeps it out of the title, while the episode is taken from the season and episode.
+    const auto mark_separated_numbers_before = [&tokens, &alternatives](size_t position) {
       for (auto it = tokens.begin(); it != tokens.end(); ++it) {
         if (!is_dash_token(*it)) continue;
         auto next = std::find_if(std::next(it), tokens.end(), is_not_delimiter_token);
@@ -133,13 +137,15 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
           continue;
         }
         if (is_free_token(*next) && is_numeric_token(*next)) {
-          next->element_kind = ElementKind::Episode;
+          next->element_kind = ElementKind::EpisodeAlt;
+          alternatives.emplace_back(element_from_token(ElementKind::EpisodeAlt, *next));
           // Take the fraction along (e.g. `- 18.5 - S00E05`)
           auto dot = std::next(next);
           if (dot != tokens.end() && dot->value == "." && std::next(dot) != tokens.end() &&
               is_free_token(*std::next(dot)) && is_numeric_token(*std::next(dot))) {
-            dot->element_kind = ElementKind::Episode;
-            std::next(dot)->element_kind = ElementKind::Episode;
+            dot->element_kind = ElementKind::EpisodeAlt;
+            std::next(dot)->element_kind = ElementKind::EpisodeAlt;
+            alternatives.back().value.append(dot->value).append(std::next(dot)->value);
           }
         }
       }
@@ -170,7 +176,8 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
       // of the title (e.g. `Ranma 1-2 S03E12`).
       if (season_episode_position && is_numeric_token(*token)) {
         if (starts_with_episode_or_type_keyword(tokens, prev_token)) {
-          token->element_kind = ElementKind::Episode;
+          token->element_kind = ElementKind::EpisodeAlt;
+          alternatives.emplace_back(element_from_token(ElementKind::EpisodeAlt, *token));
         }
         continue;
       }
@@ -191,10 +198,10 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
     }
 
     if (season_episode_position) {
-      mark_separated_numbers_before(tokens, *season_episode_position);
+      mark_separated_numbers_before(*season_episode_position);
 
       // A versioned number there (e.g. `Title - 46v2 (S04E10)`) was read as an episode of its
-      // own, which made a range out of `46` and `10`. Only its version is kept.
+      // own, which made a range out of `46` and `10`.
       static const std::regex versioned_number{R"(\d{1,4}[vV]\d)"};
       for (auto it = tokens.begin(); it != tokens.end(); ++it) {
         if (!is_dash_token(*it)) continue;
@@ -202,10 +209,22 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
         if (next == tokens.end() || next->position >= *season_episode_position) break;
         if (next->element_kind != ElementKind::Episode) continue;
         if (!std::regex_match(next->value, versioned_number)) continue;
-        std::erase_if(elements, [&next](const Element& element) {
+        const auto element = std::ranges::find_if(elements, [&next](const Element& element) {
           return element.kind == ElementKind::Episode && element.position == next->position;
         });
+        if (element == elements.end()) continue;
+        next->element_kind = ElementKind::EpisodeAlt;
+        alternatives.emplace_back(ElementKind::EpisodeAlt, element->value, element->position);
+        elements.erase(element);
       }
+
+      const auto is_known = [&elements](const Element& alternative) {
+        return std::ranges::any_of(elements, [&alternative](const Element& element) {
+          return element.kind == ElementKind::Episode && !alternative.value.contains('.') &&
+                 to_int(element.value) == to_int(alternative.value);
+        });
+      };
+      std::ranges::copy_if(alternatives, std::back_inserter(elements), std::not_fn(is_known));
     }
 
     if (!elements.empty()) return elements;
@@ -271,24 +290,6 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
 
     for (auto& token : tokens | filter(is_free_token)) {
       if (match_japanese_counter(token, matches)) {
-        add_element_from_token(ElementKind::Episode, token, matches.str(1),
-                               token.position + matches.position(1));
-        return elements;
-      }
-    }
-  }
-
-  // Equivalent numbers (e.g. `01 (176)`, `29 (04)`)
-  {
-    static constexpr auto match_equivalent_number = [](const Token& token, std::smatch& matches) {
-      static const std::regex pattern{"(\\d{1,4})\\s*\\((\\d{1,4})\\)"};
-      return std::regex_match(token.value, matches, pattern);
-    };
-
-    std::smatch matches;
-
-    for (auto& token : tokens | filter(is_free_token)) {
-      if (match_equivalent_number(token, matches)) {
         add_element_from_token(ElementKind::Episode, token, matches.str(1),
                                token.position + matches.position(1));
         return elements;

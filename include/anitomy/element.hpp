@@ -8,6 +8,7 @@ enum class ElementKind {
   AudioTerm,
   Device,
   Episode,
+  EpisodeAlt,
   EpisodeTitle,
   FileChecksum,
   FileExtension,
