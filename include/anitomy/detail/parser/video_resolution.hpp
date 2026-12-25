@@ -39,10 +39,11 @@ inline std::vector<Element> parse_video_resolution(std::span<Token> tokens) noex
     for (auto it = tokens.begin(); it != tokens.end(); ++it) {
       if (!is_free_token(*it) || !is_numeric_token(*it) || it->value != "1080") continue;
 
-      // A number after a dash is an episode, e.g. `One Piece - 1080`
+      // A number after a dash is an episode, e.g. `One Piece - 1080`, unless it is in brackets,
+      // e.g. `[BD-1080]`
       const auto prev = std::find_if_not(std::make_reverse_iterator(it), tokens.rend(),
                                          is_space_token);
-      if (prev != tokens.rend() && is_dash_token(*prev)) continue;
+      if (!it->is_enclosed && prev != tokens.rend() && is_dash_token(*prev)) continue;
 
       it->element_kind = ElementKind::VideoResolution;
       elements.emplace_back(ElementKind::VideoResolution, it->value, it->position);
