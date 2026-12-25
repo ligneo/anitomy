@@ -55,7 +55,9 @@ inline std::span<Token> find_title(std::span<Token> tokens) noexcept {
   // e.g. `Title (TV)`    -> *no change*
   if (auto token = find_prev_token(tokens, last, is_not_delimiter_token);
       is_close_bracket_token(*token) && token->value != ")") {
-    if (token = find_prev_token(tokens, token, is_open_bracket_token); token != tokens.end()) {
+    // The opening bracket can be missing or belong to an earlier part (e.g. `[Group] Title]`)
+    if (token = find_prev_token(tokens, token, is_open_bracket_token);
+        token != tokens.end() && first < token) {
       last = token;
     }
   }
