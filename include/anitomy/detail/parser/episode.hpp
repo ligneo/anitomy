@@ -106,6 +106,11 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
         if (!is_dash_token(*it)) continue;
         auto next = std::find_if(std::next(it), tokens.end(), is_not_delimiter_token);
         if (next == tokens.end() || next->position >= position) break;
+        // A dash right after a number that stays in the title is not a separator (e.g. `Ranma 1-2`)
+        if (it != tokens.begin() && is_free_token(*std::prev(it)) &&
+            is_numeric_token(*std::prev(it))) {
+          continue;
+        }
         if (is_free_token(*next) && is_numeric_token(*next)) {
           next->element_kind = ElementKind::Episode;
           // Take the fraction along (e.g. `- 18.5 - S00E05`)
@@ -122,6 +127,15 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
     auto view = tokens | filter(is_free_token);
     std::optional<size_t> season_episode_position;
 
+    for (const auto& token : view) {
+      std::smatch matches;
+      if (!match_episode_token(token, matches)) continue;
+      if (matches[1].matched || matches[2].matched) {
+        season_episode_position = token.position;
+        break;
+      }
+    }
+
     for (auto token = view.begin(); token != view.end(); ++token) {
       std::pair<std::smatch, std::smatch> matches;
 
@@ -130,16 +144,22 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
       auto prev_token = find_prev_token(tokens, token.base(), is_not_delimiter_token);
       auto next_token = std::next(token.base());
 
+      // `S01E07` already tells the episode. Any other number after a keyword is the same episode
+      // in another numbering (e.g. `S06E32 [Episode 83]`, `S00E09 (OVA 3)`), and a range is a part
+      // of the title (e.g. `Ranma 1-2 S03E12`).
+      if (season_episode_position && is_numeric_token(*token)) {
+        if (starts_with_episode_or_type_keyword(tokens, prev_token)) {
+          token->element_kind = ElementKind::Episode;
+        }
+        continue;
+      }
+
       // A numeric token (e.g. `1`) is valid only if preceded by a keyword
       // (e.g. `Episode 1`, `OVA1`) or is part of a range (e.g. `1-12`).
       bool valid = !is_numeric_token(*token);
       valid = starts_with_episode_or_type_keyword(tokens, prev_token) || valid;
       valid = is_episode_range(tokens, next_token, matches) || valid;
       if (!valid) continue;
-
-      if (!season_episode_position && (matches.first[1].matched || matches.first[2].matched)) {
-        season_episode_position = token->position;
-      }
 
       parse_matches(matches.first, *token, elements);
       if (!matches.second.empty()) {

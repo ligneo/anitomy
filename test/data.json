@@ -3648,5 +3648,82 @@
             "episode_title": "Cute People",
             "file_extension": "mkv"
         }
+    },
+    {
+        "input": "[ToonsHub] Ranma 1-2 2024 S03E12 1080p NF WEB-DL DUAL AAC2.0 H.264 (Dual-Audio, Multi-Subs)",
+        "output": {
+            "release_group": "ToonsHub",
+            "title": "Ranma 1-2",
+            "season": "03",
+            "episode": "12",
+            "audio_term": [
+                "AAC",
+                "2.0",
+                "Dual-Audio"
+            ],
+            "source": [
+                "NF",
+                "WEB-DL"
+            ],
+            "subtitles": "Multi-Subs",
+            "video_resolution": "1080p",
+            "video_term": "H.264",
+            "year": "2024"
+        }
+    },
+    {
+        "input": "[smol] YuruYuri: Happy Go Lily - S00E03+E04 (OVA 2) (BD 1080p HEVC Opus).mkv",
+        "output": {
+            "release_group": "smol",
+            "title": "YuruYuri: Happy Go Lily",
+            "season": "00",
+            "episode": [
+                "03",
+                "04"
+            ],
+            "audio_term": "Opus",
+            "file_extension": "mkv",
+            "source": "BD",
+            "type": "OVA",
+            "video_resolution": "1080p",
+            "video_term": "HEVC"
+        }
+    },
+    {
+        "input": "[Cattleya] The Oblivious Saint Can't Contain Her Power - S01E12 - Episode 12 Executing the Revenge (CR WEB-DL 1080p AAC x264) [D6A740D4].mkv",
+        "output": {
+            "release_group": "Cattleya",
+            "title": "The Oblivious Saint Can't Contain Her Power",
+            "season": "01",
+            "episode": "12",
+            "episode_title": "Executing the Revenge",
+            "audio_term": "AAC",
+            "file_checksum": "D6A740D4",
+            "file_extension": "mkv",
+            "source": [
+                "CR",
+                "WEB-DL"
+            ],
+            "video_resolution": "1080p",
+            "video_term": "x264"
+        }
+    },
+    {
+        "input": "[Cattleya] You and I Are Polar Opposites - S01E23 - Episode 11 (CR WEB-DL 1080p AAC x264) [1F78977C].mkv",
+        "output": {
+            "release_group": "Cattleya",
+            "title": "You and I Are Polar Opposites",
+            "season": "01",
+            "episode": "23",
+            "audio_term": "AAC",
+            "file_checksum": "1F78977C",
+            "file_extension": "mkv",
+            "source": [
+                "CR",
+                "WEB-DL"
+            ],
+            "video_resolution": "1080p",
+            "video_term": "x264"
+        }
     }
 ]
