@@ -3802,5 +3802,63 @@
             "source": "WEB",
             "video_resolution": "1080p"
         }
+    },
+    {
+        "input": "[Group] Lupin the 3rd Part IV - 03 [1080p].mkv",
+        "output": {
+            "release_group": "Group",
+            "title": "Lupin the 3rd Part IV",
+            "episode": "03",
+            "video_resolution": "1080p",
+            "file_extension": "mkv"
+        }
+    },
+    {
+        "input": "[Commie] Lupin the Third Part 6 [BD 720p AAC]",
+        "output": {
+            "release_group": "Commie",
+            "title": "Lupin the Third",
+            "part": "6",
+            "audio_term": "AAC",
+            "source": "BD",
+            "video_resolution": "720p"
+        }
+    },
+    {
+        "input": "[shincaps] Jigoku Sensei Nube (2025) 2nd Cour - 12-13 (BS-EX 1440x1080 MPEG2 AAC).ts",
+        "output": {
+            "release_group": "shincaps",
+            "title": "Jigoku Sensei Nube",
+            "part": "2",
+            "episode": [
+                "12",
+                "13"
+            ],
+            "audio_term": "AAC",
+            "file_extension": "ts",
+            "video_resolution": "1440x1080",
+            "year": "2025"
+        }
+    },
+    {
+        "input": "[OtakuSubs] Shingeki no Kyojin S3 P2 EP-08.mkv",
+        "output": {
+            "release_group": "OtakuSubs",
+            "title": "Shingeki no Kyojin",
+            "part": "2",
+            "season": "3",
+            "episode": "08",
+            "file_extension": "mkv"
+        }
+    },
+    {
+        "input": "[Group] Title P2 - 05.mkv",
+        "output": {
+            "release_group": "Group",
+            "title": "Title",
+            "part": "2",
+            "episode": "05",
+            "file_extension": "mkv"
+        }
     }
 ]
