@@ -32,6 +32,27 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
     elements.emplace_back(element_from_token(kind, token, value, position));
   };
 
+  // A number that belongs to a word of the title has a separated episode number after it, as in
+  // `Ranma 1-2 - 03` or `Memories Off 3.5 - 04`.
+  const auto is_number_in_title = [&tokens](std::span<Token>::iterator it) {
+    const auto word = find_prev_token(tokens, it, is_not_delimiter_token);
+    if (word == tokens.end() || !is_free_token(*word)) return false;
+    if (std::any_of(word, it, is_dash_token)) return false;
+
+    for (; it != tokens.end(); ++it) {
+      if (!is_dash_token(*it) || is_enclosed_token(*it)) continue;
+      if (is_not_delimiter_token(*std::prev(it))) continue;  // a joined number, e.g. `1-2`
+      const auto number = std::find_if(it, tokens.end(), is_not_delimiter_token);
+      if (number == tokens.end()) break;
+      if (!is_free_token(*number) || !is_numeric_token(*number)) continue;
+      const auto next = std::find_if(std::next(number), tokens.end(), is_not_delimiter_token);
+      if (next == tokens.end() || !is_free_token(*next)) return true;
+      if (std::any_of(number, next, is_dash_token)) return true;
+    }
+
+    return false;
+  };
+
   {
     static constexpr auto match_episode_token = [](const Token& token, std::smatch& matches) {
       static const std::regex pattern{
@@ -158,7 +179,9 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
       // (e.g. `Episode 1`, `OVA1`) or is part of a range (e.g. `1-12`).
       bool valid = !is_numeric_token(*token);
       valid = starts_with_episode_or_type_keyword(tokens, prev_token) || valid;
-      valid = is_episode_range(tokens, next_token, matches) || valid;
+      if (!is_numeric_token(*token) || !is_number_in_title(token.base())) {
+        valid = is_episode_range(tokens, next_token, matches) || valid;
+      }
       if (!valid) continue;
 
       parse_matches(matches.first, *token, elements);
@@ -216,13 +239,15 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
 
   // Fractional episode (e.g. `07.5`)
   {
-    for (auto [number, delimiter, fraction] : tokens | adjacent<3>) {
+    for (auto [i, window] : tokens | adjacent<3> | enumerate) {
+      auto& [number, delimiter, fraction] = window;
       if (is_free_token(number) && is_numeric_token(number)) {
         if (is_delimiter_token(delimiter) && delimiter.value == ".") {
           // We don't allow any fractional part other than `.5`, because there are cases
           // where such a number is a part of the title (e.g. `Evangelion: 1.11`,
           // `Tokyo Magnitude 8.0`) or a keyword (e.g. `5.1`).
           if (is_free_token(fraction) && fraction.value == "5") {
+            if (is_number_in_title(tokens.begin() + i)) continue;
             add_element_from_token(
                 ElementKind::Episode, number,
                 std::format("{}{}{}", number.value, delimiter.value, fraction.value));
