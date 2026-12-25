@@ -169,12 +169,16 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
 
     auto view = tokens | filter(is_free_token);
     std::optional<size_t> season_episode_position;
+    std::optional<int> outer_season;  // season of the first `S01E07`, if it is not enclosed
 
     for (const auto& token : view) {
       std::smatch matches;
       if (!match_episode_token(token, matches)) continue;
       if (matches[1].matched || matches[2].matched) {
         season_episode_position = token.position;
+        if (!is_enclosed_token(token)) {
+          outer_season = to_int(matches[1].matched ? matches.str(1) : matches.str(2));
+        }
         break;
       }
     }
@@ -196,6 +200,20 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
           alternatives.emplace_back(element_from_token(ElementKind::EpisodeAlt, *token));
           take_fraction(token.base(), alternatives.back());
         }
+        continue;
+      }
+
+      // Another season in brackets is the same episode in another numbering as well
+      // (e.g. `S00E12 (S02E14.5)`), and not the end of a range.
+      if (outer_season && is_enclosed_token(*token) &&
+          (matches.first[1].matched || matches.first[2].matched) &&
+          to_int(matches.first[1].matched ? matches.first.str(1) : matches.first.str(2)) !=
+              *outer_season) {
+        token->element_kind = ElementKind::EpisodeAlt;
+        alternatives.emplace_back(element_from_token(ElementKind::EpisodeAlt, *token,
+                                                     matches.first.str(3),
+                                                     token->position + matches.first.position(3)));
+        take_fraction(token.base(), alternatives.back());
         continue;
       }
 

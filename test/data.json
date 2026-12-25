@@ -3814,6 +3814,24 @@
         }
     },
     {
+        "input": "[Netaro] Sword Art Online - S00E12 (S02E14.5) - Debriefing (BD 1080p Hi10 Opus) [Dual-Audio]",
+        "output": {
+            "release_group": "Netaro",
+            "title": "Sword Art Online",
+            "season": "00",
+            "episode": "12",
+            "episode_alt": "14.5",
+            "episode_title": "Debriefing",
+            "source": "BD",
+            "video_resolution": "1080p",
+            "video_term": "Hi10",
+            "audio_term": [
+                "Opus",
+                "Dual-Audio"
+            ]
+        }
+    },
+    {
         "input": "[Commie] Lupin the Third Part 6 [BD 720p AAC]",
         "output": {
             "release_group": "Commie",
