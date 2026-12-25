@@ -3773,5 +3773,34 @@
             "file_extension": "mkv",
             "video_resolution": "1080p"
         }
+    },
+    {
+        "input": "[Judas] 86 (Eighty Six) - S01E11.5 [1080p][HEVC x265 10bit][Multi-Subs].mkv",
+        "output": {
+            "release_group": "Judas",
+            "title": "86 (Eighty Six)",
+            "season": "01",
+            "episode": "11.5",
+            "file_extension": "mkv",
+            "subtitles": "Multi-Subs",
+            "video_resolution": "1080p",
+            "video_term": [
+                "HEVC",
+                "x265",
+                "10bit"
+            ]
+        }
+    },
+    {
+        "input": "Title.S01E05.5.Years.Later.1080p.WEB.mkv",
+        "output": {
+            "title": "Title",
+            "season": "01",
+            "episode": "05",
+            "episode_title": "5 Years Later",
+            "file_extension": "mkv",
+            "source": "WEB",
+            "video_resolution": "1080p"
+        }
     }
 ]

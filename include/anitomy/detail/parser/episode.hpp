@@ -120,6 +120,22 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
       return true;
     };
 
+    // Takes the fraction along (e.g. `EP07.5`, `S01E11.5`, `Episode 11.5`), unless the number
+    // starts the episode title (e.g. `S01E05.5.Years.Later`).
+    const auto take_fraction = [&tokens](std::span<Token>::iterator it, Element& element) {
+      if (std::distance(it, tokens.end()) < 3) return;
+      auto& delimiter = *std::next(it);
+      auto& fraction = *std::next(it, 2);
+      if (delimiter.value != "." || !is_free_token(fraction) || fraction.value != "5") return;
+      if (std::distance(it, tokens.end()) > 4 && std::next(it, 3)->value == "." &&
+          is_free_token(*std::next(it, 4))) {
+        return;
+      }
+      delimiter.element_kind = it->element_kind;
+      fraction.element_kind = it->element_kind;
+      element.value.append(delimiter.value).append(fraction.value);
+    };
+
     // Numbers in another numbering, kept only if they differ from the episode
     std::vector<Element> alternatives;
 
@@ -178,6 +194,7 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
         if (starts_with_episode_or_type_keyword(tokens, prev_token)) {
           token->element_kind = ElementKind::EpisodeAlt;
           alternatives.emplace_back(element_from_token(ElementKind::EpisodeAlt, *token));
+          take_fraction(token.base(), alternatives.back());
         }
         continue;
       }
@@ -194,6 +211,8 @@ inline std::vector<Element> parse_episode(std::span<Token> tokens) noexcept {
       parse_matches(matches.first, *token, elements);
       if (!matches.second.empty()) {
         parse_matches(matches.second, *next_token, elements);
+      } else if (!matches.first[4].matched) {
+        take_fraction(token.base(), elements.back());
       }
     }
 
